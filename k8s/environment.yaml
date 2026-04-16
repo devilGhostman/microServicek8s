@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shared-config
+data:
+  MONGO_URI: mongodb://mongo:27017
+  MONGODB_URI: mongodb://mongo:27017
+
+  RABBITMQ_URL: amqp://rabbitmq
+  APP_SECRET: svsfvnjdfnjkvndkfn
+
+  USER_SERVICE: http://user-service:8001/users
+  POST_SERVICE: http://post-service:8002/posts
+  COMMENT_SERVICE: http://post-service:8002/comments
+  MOVIE_SERVICE: http://movie-service:8003/movies
+  MUSIC_SERVICE: http://music-service:8004/musics
+  MEME_SERVICE: http://meme-service:8005/memes
+  SOCKET_SERVICE: http://socket-service:8006
+
+  USER_SERVICE_STATIC_FILES: http://user-service:8001/static
+  POST_SERVICE_STATIC_FILES: http://post-service:8002/static
+  MOVIE_SERVICE_STATIC_FILES: http://movie-service:8003/static
+  MUSIC_SERVICE_STATIC_FILES: http://music-service:8004/static
+  MEME_SERVICE_STATIC_FILES: http://meme-service:8005/static

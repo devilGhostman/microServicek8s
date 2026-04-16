@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meme-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: meme
+  template:
+    metadata:
+      labels:
+        app: meme
+    spec:
+      containers:
+        - name: meme
+          image: devilGhost/meme:latest
+          # for local minikube testing
+          imagePullPolicy: Never
+          # imagePullPolicy: Always
+          ports:
+            - containerPort: 8005
+          envFrom:
+            - configMapRef:
+                name: shared-config
+          env:
+            - name: PORT
+              value: "8005"
+          volumeMounts:
+            - name: public-storage
+              mountPath: /app/src/public
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8005
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8005
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+      volumes:
+        - name: public-storage
+          emptyDir: {}
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: meme-service
+spec:
+  selector:
+    app: meme
+  ports:
+    - port: 8005
+      targetPort: 8005
+  type: ClusterIP

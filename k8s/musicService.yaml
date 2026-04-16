@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: music-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: music
+  template:
+    metadata:
+      labels:
+        app: music
+    spec:
+      containers:
+        - name: music
+          image: devilGhost/music:latest
+          # for local minikube testing
+          imagePullPolicy: Never
+          # imagePullPolicy: Always
+          ports:
+            - containerPort: 8004
+          envFrom:
+            - configMapRef:
+                name: shared-config
+          env:
+            - name: PORT
+              value: "8004"
+          volumeMounts:
+            - name: public-storage
+              mountPath: /app/src/public
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8004
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8004
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+      volumes:
+        - name: public-storage
+          emptyDir: {}
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: music-service
+spec:
+  selector:
+    app: music
+  ports:
+    - port: 8004
+      targetPort: 8004
+  type: ClusterIP
